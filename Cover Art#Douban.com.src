@@ -1,0 +1,83 @@
+﻿########################################################
+#   Mp3tag Cover Art Tag Source for Douban Music (2026 HTML)
+#   Shown under: Tag Sources -> Covers -> Douban.com
+#
+#   Search pre-fills with artist + album (歌手+专辑);
+#   falls back to artist + title when ALBUM is empty.
+#   Route: search.douban.com window.__DATA__ (index)
+#          -> music.douban.com/subject/<id>/ mainpic
+#   Cover: /view/subject/l/public/ large image
+#   Only cover art is written; existing tags are untouched.
+########################################################
+
+[Name]=Douban.com
+[BasedOn]=https://music.douban.com
+[IndexUrl]=https://search.douban.com/music/subject_search?cat=1003
+[AlbumUrl]=
+[WordSeparator]=%20
+[IndexFormat]=%_preview%|%Album%|%Artist%|%_url%
+[SearchBy]=歌手+专辑||$if2($trim($if2(%artist%,%albumartist%) %album%),$if2($trim($if2(%artist%,%albumartist%) %title%),$if2(%title%,%album%)))||&search_text=%s
+[Encoding]=url-utf-8
+[UserAgent]=1
+
+[ParserScriptIndex]=...
+# ----------------------------------------------------------
+#  I N D E X  (embedded window.__DATA__ JSON in HTML)
+#  Columns: preview | Album | Artist | _url
+# ----------------------------------------------------------
+replace "|" "$verticalBar()"
+findline "<!DOCTYPE html>"
+findinline "<!DOCTYPE html>"
+joinuntil "</html>"
+regexpreplace "(?i).*window\.__DATA__\s*=\s*(\{.*?\});.*" "$1"
+json "ON" "current"
+
+json_foreach "items"
+
+	# Cover preview
+	json_select "cover_url"
+	sayrest
+	say "|"
+
+	# Album title
+	json_select "title"
+	sayrest
+	say "|"
+
+	# Artist (first segment of abstract)
+	json_select "abstract"
+	sayregexp "^[^/]*[^/\s]"
+	say "|"
+
+	# Album URL (used to fetch details)
+	json_select "url"
+	sayrest
+	say "|"
+
+	saynewline
+
+json_foreach_end
+
+[ParserScriptAlbum]=...
+# ----------------------------------------------------------
+#  A L B U M  (music.douban.com/subject/<id>/ -> cover only)
+# ----------------------------------------------------------
+replace "|" "$verticalBar()"
+findline "<!DOCTYPE html>"
+findinline "<!DOCTYPE html>"
+joinuntil "</html>"
+regexpreplace "\s+" " "
+
+# Cover preview (medium)
+outputto "_preview"
+findinline "id=\"mainpic\"" 1 1
+findinline "<img src=\"" 1 1
+sayuntil "\""
+
+# Cover art (large)
+regexpreplace "view/subject/[ms]/public/" "view/subject/l/public/"
+outputto "coverurl"
+gotochar 1
+findinline "id=\"mainpic\"" 1 1
+findinline "<img src=\"" 1 1
+sayuntil "\""
