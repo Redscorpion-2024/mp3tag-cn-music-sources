@@ -1,0 +1,82 @@
+name: 问题反馈 / Bug report
+description: 某个数据源搜不到、解析出错、标签或封面异常
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！提交前请先确认：
+        - 4 个 `.src` 文件放在 Mp3tag 数据文件夹的 `data\sources` 下，并已重启 Mp3tag；
+        - 已阅读 [README](https://github.com/Redscorpion-2024/mp3tag-cn-music-sources#常见问题)，排除了临时限流或站点未收录。
+
+  - type: input
+    id: mp3tag-version
+    attributes:
+      label: Mp3tag 版本与系统
+      placeholder: 例如 Mp3tag v3.37.2 / Windows 11
+    validations:
+      required: true
+
+  - type: dropdown
+    id: source
+    attributes:
+      label: 使用的数据源
+      options:
+        - 标签源 → QQ音乐（QQMusic.src）
+        - 封面源 → Covers → QQ音乐（Cover Art#QQ音乐.src）
+        - 标签源 → Douban.com（Douban.com.src）
+        - 封面源 → Covers → Douban.com（Cover Art#Douban.com.src）
+        - 全部 / 不确定
+    validations:
+      required: true
+
+  - type: input
+    id: query
+    attributes:
+      label: 搜索词
+      description: 搜索框里实际显示或输入的文字
+      placeholder: 例如 SHINee Hello
+    validations:
+      required: true
+
+  - type: input
+    id: target
+    attributes:
+      label: 目标歌曲 / 专辑
+      placeholder: 例如 SHINee - Hello（'Hello' 改版专辑）
+    validations:
+      required: false
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期结果
+      placeholder: 希望搜到哪一条、导入哪些字段或封面
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果
+      description: 列表为空、报错提示、字段错位、封面不对等，请尽量具体
+    validations:
+      required: true
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: 截图 / 报错信息
+      description: 直接把截图粘贴到这里（Ctrl+V）会更容易定位问题
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 自查
+      options:
+        - label: 已确认 `.src` 文件位于 `data\sources`，并重启过 Mp3tag
+          required: true
+        - label: 已稍后重试过，排除临时限流 / 站点波动
+          required: false
