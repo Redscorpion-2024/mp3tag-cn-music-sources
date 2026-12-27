@@ -1,0 +1,81 @@
+﻿########################################################
+#   Mp3tag Cover Art Tag Source for QQ Music (qqmusic, 2026)
+#   Shown under: Tag Sources -> Covers -> QQ音乐
+#
+#   Search pre-fills with artist + song title (歌手+歌名);
+#   falls back to artist + album when TITLE is empty.
+#   Route: search_cp (song list, has albumid/albummid)
+#          -> fcg_v8_album_info_cp.fcg?albumid=<albumid>
+#          -> albummid -> cover
+#   Cover: T002R800x800M000<albummid>_1.jpg (800x800)
+#   Only cover art is written; existing tags are untouched.
+########################################################
+
+[Name]=QQ音乐
+[BasedOn]=https://y.qq.com
+[IndexUrl]=https://c.y.qq.com/soso/fcgi-bin/search_cp?p=1&n=20&format=json
+[AlbumUrl]=
+[WordSeparator]=%20
+[IndexFormat]=%_preview%|%Title%|%Artist%|%Album%|%_url%
+[SearchBy]=歌手+歌名||$if2($trim($if2(%artist%,%albumartist%) %title%),$if2($trim($if2(%artist%,%albumartist%) %album%),$if2(%title%,%album%)))||&w=%s
+[Encoding]=url-utf-8
+[UserAgent]=1
+
+[ParserScriptIndex]=...
+# ----------------------------------------------------------
+#  I N D E X  (search_cp JSON -> song list)
+#  Columns: preview | Title | Artist | Album | _url
+# ----------------------------------------------------------
+replace "|" "$verticalBar()"
+json "ON" "current"
+
+json_select_object "data"
+json_select_object "song"
+json_foreach "list"
+
+	# Preview (album cover 180x180 from albummid)
+	say "https://y.gtimg.cn/music/photo_new/T002R180x180M000"
+	json_select "albummid"
+	sayrest
+	say "_1.jpg"
+	say "|"
+
+	# Song title
+	json_select "songname"
+	sayrest
+	say "|"
+
+	# Artist(s)
+	json_select_many "singer" "name" "/"
+	sayrest
+	say "|"
+
+	# Album title
+	json_select "albumname"
+	sayrest
+	say "|"
+
+	# Detail URL (album info by numeric albumid)
+	say "https://c.y.qq.com/v8/fcg-bin/fcg_v8_album_info_cp.fcg?albumid="
+	json_select "albumid"
+	sayrest
+	say "&format=json"
+
+	saynewline
+
+json_foreach_end
+
+[ParserScriptAlbum]=...
+# ----------------------------------------------------------
+#  A L B U M  (fcg_v8_album_info_cp.fcg JSON -> cover only)
+# ----------------------------------------------------------
+replace "|" "$verticalBar()"
+json "ON" "current"
+json_select_object "data"
+
+# Cover art 800x800 from albummid
+outputto "coverurl"
+say "https://y.gtimg.cn/music/photo_new/T002R800x800M000"
+json_select "mid"
+sayrest
+say "_1.jpg"
