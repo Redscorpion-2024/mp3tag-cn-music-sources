@@ -1,0 +1,48 @@
+name: 功能建议 / Feature request
+description: 新的数据源、字段或改进想法
+title: "[Feature] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        欢迎提出建议！请尽量说明使用场景，方便判断可行性和优先级。
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: 想解决什么问题
+      description: 现在哪里不方便？
+      placeholder: 例如：某些专辑在豆瓣没有条目，希望能从其他站点补全……
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望的做法
+      placeholder: 希望新增的数据源、字段、交互或文档改进
+    validations:
+      required: false
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: 相关部分
+      options:
+        - QQ音乐标签源
+        - QQ音乐封面源
+        - 豆瓣标签源
+        - 豆瓣封面源
+        - README / 文档
+        - 新数据源（其他音乐网站）
+        - 其他
+    validations:
+      required: true
+
+  - type: textarea
+    id: examples
+    attributes:
+      label: 歌曲示例 / 参考链接
+      description: 有具体的歌手、歌曲或专辑例子最好
+    validations:
+      required: false
