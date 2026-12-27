@@ -1,5 +1,7 @@
 # Mp3tag 中文音乐数据源（QQ音乐 / 豆瓣音乐）
 
+**简体中文** | [English](README.en.md)
+
 给 [Mp3tag](https://www.mp3tag.de/) 用的网页标签源（Web Tag Source），支持 **QQ音乐** 和 **豆瓣音乐** 的标签导入，并附带对应的 **Cover Art 封面源**。
 
 全部脚本仅使用公开网页接口的匿名 GET 请求，不需要账号、Cookie、API Key 或代理。
@@ -48,6 +50,8 @@
    - 标签：菜单「标签源」→「QQ音乐」或「Douban.com」
    - 封面：菜单「标签源」→「Covers」→「QQ音乐」或「Douban.com」
 
+> 不想逐个下载？到 [Releases](../../releases/latest) 下载 zip 压缩包，解压后把 `data\sources` 里的文件复制过去即可。
+
 ## 常见问题
 
 - **点开数据源，搜索列表是空的**
@@ -61,6 +65,11 @@
   - 这是 QQ 音乐专辑接口的数据范围决定的（没有作词/作曲等单曲级字段）。
 - **需要 Mp3tag 版本**
   - 已在 Mp3tag v3.37.2（Windows）验证。
+
+## 反馈问题与建议
+
+- 遇到问题请用 [问题反馈模板](../../issues/new?template=bug_report.yml) 提交，附上 Mp3tag 版本、使用的数据源、搜索词和截图，定位会快很多。
+- 想要新数据源或新字段，欢迎用 [功能建议模板](../../issues/new?template=feature_request.yml) 提出。
 
 ## 实现说明（给想改脚本的人）
 
@@ -89,4 +98,4 @@
 
 ---
 
-**English (short)**: Unofficial Mp3tag Web Sources for QQ Music and Douban Music — tag lookup with auto-filled search terms (artist + title / artist + album) and matching Cover Art sources. Anonymous GET only, no login required. Copy the four `.src` files into your Mp3tag `data\sources` folder and restart Mp3tag. Tested on Mp3tag v3.37.2 (Windows). Use at your own risk; the APIs are undocumented and may change.
+**English**: Unofficial Mp3tag Web Sources for QQ Music and Douban Music — tag lookup with auto-filled search terms (artist + title / artist + album) and matching Cover Art sources. Full English documentation: [README.en.md](README.en.md).
