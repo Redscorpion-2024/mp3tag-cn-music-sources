@@ -90,5 +90,3 @@
 ---
 
 **English (short)**: Unofficial Mp3tag Web Sources for QQ Music and Douban Music — tag lookup with auto-filled search terms (artist + title / artist + album) and matching Cover Art sources. Anonymous GET only, no login required. Copy the four `.src` files into your Mp3tag `data\sources` folder and restart Mp3tag. Tested on Mp3tag v3.37.2 (Windows). Use at your own risk; the APIs are undocumented and may change.
-# mp3tag-cn-music-sources
-基于QQ音乐及豆瓣音乐的mp3tag中文标签搜索源
