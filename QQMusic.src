@@ -1,0 +1,150 @@
+﻿########################################################
+#   Mp3tag Tag Source for QQ Music (qqmusic, 2026)
+#
+#   Anonymous (no login / no cookie / no signature) route:
+#     1) Index : soso/fcgi-bin/search_cp  -> song list
+#                (songname, singer[], albumname,
+#                 albumid, albummid, songmid)
+#     2) Album : fcg_v8_album_info_cp.fcg?albumid=<albumid>
+#                -> album name, singer, date, label, genre,
+#                   tracklist, album page url
+#     3) Cover : built from albummid (T002R800x800M000<mid>_1.jpg)
+#
+#   Tags written: ALBUM, ARTIST, ALBUMARTIST, YEAR, RELEASETIME,
+#                 GENRE, PUBLISHER, TRACK, TITLE, WWW,
+#                 _preview, coverurl
+#   Tested against Mp3tag v3.37.2 (Web Sources framework).
+#   Search pre-fills with artist + song title (歌手+歌名), which
+#   pins down the exact version; artist + album is used as a
+#   fallback when TITLE is empty. The field stays editable.
+#   Note: single-song tags such as 作词/作曲 are NOT provided by
+#   QQ's album endpoints; only album level data is available.
+########################################################
+
+[Name]=QQ音乐
+[BasedOn]=https://y.qq.com
+[IndexUrl]=https://c.y.qq.com/soso/fcgi-bin/search_cp?p=1&n=20&format=json
+[AlbumUrl]=
+[WordSeparator]=%20
+[IndexFormat]=%_preview%|%Title%|%Artist%|%Album%|%_url%
+[SearchBy]=歌手+歌名||$if2($trim($if2(%artist%,%albumartist%) %title%),$if2($trim($if2(%artist%,%albumartist%) %album%),$if2(%title%,%album%)))||&w=%s
+[Encoding]=url-utf-8
+[UserAgent]=1
+
+[ParserScriptIndex]=...
+# ----------------------------------------------------------
+#  I N D E X  (search_cp JSON -> song list)
+#  Columns: preview | Title | Artist | Album | _url
+# ----------------------------------------------------------
+replace "|" "$verticalBar()"
+json "ON" "current"
+
+json_select_object "data"
+json_select_object "song"
+json_foreach "list"
+
+	# Preview (album cover 180x180 from albummid)
+	say "https://y.gtimg.cn/music/photo_new/T002R180x180M000"
+	json_select "albummid"
+	sayrest
+	say "_1.jpg"
+	say "|"
+
+	# Song title
+	json_select "songname"
+	sayrest
+	say "|"
+
+	# Artist(s)
+	json_select_many "singer" "name" "/"
+	sayrest
+	say "|"
+
+	# Album title
+	json_select "albumname"
+	sayrest
+	say "|"
+
+	# Detail URL (album info by numeric albumid)
+	say "https://c.y.qq.com/v8/fcg-bin/fcg_v8_album_info_cp.fcg?albumid="
+	json_select "albumid"
+	sayrest
+	say "&format=json"
+
+	saynewline
+
+json_foreach_end
+
+[ParserScriptAlbum]=...
+# ----------------------------------------------------------
+#  A L B U M  (fcg_v8_album_info_cp.fcg JSON)
+# ----------------------------------------------------------
+replace "|" "$verticalBar()"
+json "ON" "current"
+json_select_object "data"
+
+# Album
+outputto "ALBUM"
+json_select "name"
+sayrest
+
+# Artist / AlbumArtist
+outputto "ARTIST"
+json_select "singername"
+sayrest
+outputto "ALBUMARTIST"
+json_select "singername"
+sayrest
+
+# Year (first 4 chars of aDate)
+outputto "YEAR"
+json_select "aDate"
+saynchars 4
+
+# Release date (YYYY-MM-DD)
+outputto "RELEASETIME"
+json_select "aDate"
+sayrest
+
+# Genre
+outputto "GENRE"
+json_select "genre"
+sayrest
+
+# Label / publisher
+outputto "PUBLISHER"
+json_select "company"
+sayrest
+
+# Cover art 800x800 (albummid based)
+outputto "coverurl"
+say "https://y.gtimg.cn/music/photo_new/T002R800x800M000"
+json_select "mid"
+sayrest
+say "_1.jpg"
+
+# Album page
+outputto "WWW"
+say "https://y.qq.com/n/ryqq/albumDetail/"
+json_select "mid"
+sayrest
+
+# Tracklist (multi-value TRACK / TITLE)
+set "TEMP_Track"
+set "TEMP_Title"
+json_foreach "list"
+	outputto "TEMP_Track"
+	json_foreach_counter 2
+	say "|"
+	outputto "TEMP_Title"
+	json_select "songname"
+	sayrest
+	say "|"
+json_foreach_end
+
+outputto "TRACK"
+sayoutput "TEMP_Track"
+outputto "TITLE"
+sayoutput "TEMP_Title"
+set "TEMP_Track"
+set "TEMP_Title"
