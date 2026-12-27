@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 使用说明与常见问题（README）
+    url: "https://github.com/Redscorpion-2024/mp3tag-cn-music-sources#常见问题"
+    about: 安装路径、支持的字段、FAQ 都在这里
