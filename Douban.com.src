@@ -1,0 +1,189 @@
+﻿########################################################
+#   Mp3tag Tag Source for Douban Music (2026 HTML)
+#
+#   Douban API v2 (api.douban.com/v2/music) is offline.
+#   This script reads the embedded window.__DATA__ JSON on
+#   search.douban.com/music/subject_search and parses the
+#   album page at music.douban.com/subject/<id>/.
+#
+#   Tags: ALBUM, ARTIST, ALBUMARTIST, YEAR, RELEASETIME,
+#         GENRE, PUBLISHER, MEDIATYPE, BARCODE, ISRC,
+#         TRACK, TITLE, WWW, _coverurl, _preview
+#   Search pre-fills with artist + album (歌手+专辑), which
+#   narrows fuzzy hits; falls back to title when ALBUM is empty.
+#   Requires Mp3tag v2.97b or above (tested on v3.37.2).
+########################################################
+
+[Name]=Douban.com
+[BasedOn]=https://music.douban.com
+[IndexUrl]=https://search.douban.com/music/subject_search?cat=1003
+[AlbumUrl]=
+[WordSeparator]=%20
+[IndexFormat]=%_preview%|%Album%|%Artist%|%Info%|%_url%|%Rating%
+[SearchBy]=歌手+专辑||$if2($trim($if2(%artist%,%albumartist%) %album%),$if2($trim($if2(%artist%,%albumartist%) %title%),$if2(%title%,%album%)))||&search_text=%s
+[Encoding]=url-utf-8
+[UserAgent]=1
+
+[ParserScriptIndex]=...
+# ----------------------------------------------------------
+#  I N D E X  (embedded window.__DATA__ JSON in HTML)
+#  Columns: preview | Album | Artist | Info | _url | Rating
+# ----------------------------------------------------------
+replace "|" "$verticalBar()"
+findline "<!DOCTYPE html>"
+findinline "<!DOCTYPE html>"
+joinuntil "</html>"
+regexpreplace "(?i).*window\.__DATA__\s*=\s*(\{.*?\});.*" "$1"
+json "ON" "current"
+
+json_foreach "items"
+
+	# Cover preview
+	json_select "cover_url"
+	sayrest
+	say "|"
+
+	# Album title
+	json_select "title"
+	sayrest
+	say "|"
+
+	# Artist (first segment of abstract)
+	json_select "abstract"
+	sayregexp "^[^/]*[^/\s]"
+	say "|"
+
+	# Info: Artist / Date / Type / Medium / Genre
+	json_select "abstract"
+	sayrest
+	say "|"
+
+	# Album URL (used to fetch details)
+	json_select "url"
+	sayrest
+	say "|"
+
+	# Douban rating
+	json_select_object "rating"
+	json_select "value"
+	sayrest
+	json_unselect_object
+
+	saynewline
+
+json_foreach_end
+
+[ParserScriptAlbum]=...
+# ----------------------------------------------------------
+#  A L B U M  (music.douban.com/subject/<id>/)
+# ----------------------------------------------------------
+replace "|" "$verticalBar()"
+findline "<!DOCTYPE html>"
+findinline "<!DOCTYPE html>"
+joinuntil "</html>"
+regexpreplace "\s+" " "
+
+# Cover preview (medium)
+outputto "_preview"
+findinline "id=\"mainpic\"" 1 1
+findinline "<img src=\"" 1 1
+sayuntil "\""
+
+# Cover art (large)
+regexpreplace "view/subject/[ms]/public/" "view/subject/l/public/"
+outputto "coverurl"
+gotochar 1
+findinline "id=\"mainpic\"" 1 1
+findinline "<img src=\"" 1 1
+sayuntil "\""
+
+# Album
+gotochar 1
+findinline "<h1>" 1 1
+findinline "<span>" 1 1
+outputto "ALBUM"
+sayuntil "</span>"
+
+# Album artist / artist
+gotochar 1
+findinline "表演者:" 1 1
+findinline "<a href=" 1 1
+findinline ">" 1 1
+outputto "ALBUMARTIST"
+sayuntil "</a>"
+outputto "ARTIST"
+sayoutput "ALBUMARTIST"
+
+# Genre
+gotochar 1
+findinline "流派:" 1 1
+findinline "&nbsp;" 1 1
+outputto "GENRE"
+sayuntil "<"
+
+# Medium
+gotochar 1
+findinline "介质:" 1 1
+findinline "&nbsp;" 1 1
+outputto "MEDIATYPE"
+sayuntil "<"
+
+# Release date (4-digit year + full date)
+gotochar 1
+findinline "发行时间:" 1 1
+findinline "&nbsp;" 1 1
+outputto "YEAR"
+sayregexp "[0-9]{4}"
+gotochar 1
+findinline "发行时间:" 1 1
+findinline "&nbsp;" 1 1
+outputto "RELEASETIME"
+sayuntil "<"
+
+# Publisher / label
+gotochar 1
+findinline "出版者:" 1 1
+findinline "&nbsp;" 1 1
+outputto "PUBLISHER"
+sayuntil "<"
+
+# Barcode
+gotochar 1
+findinline "条形码:" 1 1
+findinline "&nbsp;" 1 1
+outputto "BARCODE"
+sayuntil "<"
+
+# ISRC
+gotochar 1
+findinline "pl\">ISRC" 1 1
+findinline "&nbsp;" 1 1
+outputto "ISRC"
+sayuntil "<"
+
+# Douban subject URL
+outputto "WWW"
+sayoutput "CurrentUrl"
+
+# Tracklist (multi-value TRACK / TITLE, pipe separated)
+set "TEMP_Track"
+set "TEMP_Title"
+gotochar 1
+findinline "<ul class=\"track-items" 1 1
+Do
+	findinline "data-track-order=\"" 1 1
+	outputto "TEMP_Track"
+	saynextnumber
+	say "|"
+	findinline "\">" 1 1
+	outputto "TEMP_Title"
+	sayuntil "</li>"
+	say "|"
+While "data-track-order=\""
+
+outputto "TRACK"
+sayoutput "TEMP_Track"
+outputto "TITLE"
+sayoutput "TEMP_Title"
+set "TEMP_Track"
+set "TEMP_Title"
